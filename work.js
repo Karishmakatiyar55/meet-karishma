@@ -67,7 +67,7 @@ const WINS = [
 const CRAFT = {
   '3D': [
     ['Ascari A10', 'car', 'Blender', ['Modelled, textured, lit and finished'], parts(['Final', 'img-20190303-232725_orig.png'], ['Wireframe', 'capture5_orig.png'], ['Side', 'img-20190303-232938_orig.png'], ['Rear', 'img-20190303-232824_orig.png']), '50% 50%'],
-    ['Donuts', 'donut', 'Blender and Lightroom', ['Texture, light and appetite'], parts(['Final', 'b.png'], ['Model', 'f_orig.png'], ['Tones', 'c_orig.png'], ['Close-up', 'a_orig.png']), '60% 62%'],
+    ['Donuts', 'donut', 'Blender and Lightroom', ['Texture, light and appetite'], parts(['Final', 'b.png'], ['Model', 'f_orig.png'], ['Tones', 'c_orig.png'], ['Close-up', 'a_orig.png']), '60% 62%', '', 'tall'],
     ['Ivy and brick', 'bicycle', 'Blender and Photoshop', ['An exterior built from nothing'], parts(['Final', 'img-20180815-233825_orig.jpg'], ['Clay', 'test-clay23_orig.jpg'], ['Raw render', 'test-raw14_orig.jpg']), '35% 60%'],
     ['Splash', 'strawberry', 'Blender', ['Fluid simulation'], parts(['Final', 'strawberry-smooth1_orig.jpg'], ['Simulation', 'strawberry3fluid-simulation_orig.jpg']), '50% 50%'],
     ['Rustic attic', 'attic', 'Blender and Photoshop', ['An interior modelled, textured and lit'], parts(['Final', 'img-20181001-003533_orig.png'], ['Model', 'img-20181002-133028_orig.jpg']), '65% 50%'],
@@ -77,7 +77,7 @@ const CRAFT = {
     ['Armoured car', 'armour', '3ds Max', ['Shown in clay, to read the model'], parts(['Front', '236629_orig.jpg'], ['Rear', '3344657_orig.jpg']), '50% 50%'],
     ['Winter', 'winter', 'Blender and Photoshop', ['Character and scene concept'], [], '70% 50%']],
   '2D': [
-    ['myBiz, on billboards', 'mybiz', 'MakeMyTrip campaign', ['Key visuals made for the skyline'], parts(['Billboard', '3_orig.png'], ['Tower', '6_orig.png'], ['Building', '1_orig.png']), '50% 40%'],
+    ['myBiz, on billboards', 'mybiz', 'MakeMyTrip campaign', ['Key visuals made for the skyline'], parts(['Billboard', '3_orig.png'], ['Tower', '6_orig.png'], ['Building', '1_orig.png']), '50% 40%', '', 'tall'],
     ['myBiz, at street level', 'busstop', 'MakeMyTrip campaign', ['The same idea, resized for people walking past'], parts(['Shelter', '2_orig.png'], ['Windows', '5_orig.png'], ['Bench', '7_orig.png'], ['Sign', '4_orig.png']), '55% 40%'],
     ['myBiz, the full set', 'keyvisuals', 'MakeMyTrip campaign', ['Every key visual, side by side'], [], '50% 50%'],
     ['Warrior', 'warrior', 'Digital painting', ['Study in light and cloth'], [], '35% 50%'],

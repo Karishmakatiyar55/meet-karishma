@@ -152,5 +152,6 @@ dialog[open]{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,25vw,3
 @media(hover:hover) and (min-width:1000px){.card:hover .cuts,.card:focus-visible .cuts{opacity:1}.row:hover .card:not(:hover) img{filter:grayscale(1)}}
 @media(max-width:999px),(hover:none){.row.duo{display:flex}.line{display:contents}.duo .card{flex:0 0 min(84vw,560px);height:min(420px,96vw)}.cuts{opacity:1}}.duo .cap{padding-top:54px;background:linear-gradient(#0000,#000a 60%,#000d)}
 
-@media(hover:hover) and (min-width:1000px){.duo .tall:hover,.duo .tall:focus-visible{flex-grow:1.9}}
+@media(hover:hover) and (min-width:1000px){.duo .tall:is(:hover,:focus-visible) img{object-fit:contain;object-position:100% 50%;scale:1}.duo .tall:is(:hover,:focus-visible) .cap{background:linear-gradient(90deg,#111 30%,#1110 75%);inset:0;display:flex;flex-direction:column;justify-content:end}.tall:is(:hover,:focus-visible) small{width:min(230px,44%)}}
+.cut{background:#111}
 .film .plus{inset:0;margin:auto;width:76px;height:76px;background:#fff;color:#111}.film .plus::after{display:none}.film .plus::before{width:0;height:0;background:none;border:solid #0000;border-width:14px 0 14px 24px;border-left-color:currentColor;margin-left:6px}.film:hover .plus{rotate:none!important;scale:1.12}.plus{transition:rotate .4s,scale .4s,background .3s,color .3s}
