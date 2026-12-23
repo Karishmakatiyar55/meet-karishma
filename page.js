@@ -45,7 +45,7 @@ const isTube = c => /youtube/.test(c[6] || '');
 const built = c => c[4].length > 1 && c[4][0][0] === 'still' ? c[4].slice(1).map(v => `<img class="cut" src="${v[2]}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`).join('') + `<span class="cuts">${c[4].map((v, k) => `<span class="${k ? '' : 'on'}" data-k="${k}"><i></i>${v[1]}</span>`).join('')}</span>` : '';
 const card = (c, i) => { const held = c[4].length && c[4][0][0] === 'phone' && !ORIGINAL[c[1]] && !FILMS[c[1]] ? c[4][0][0] : '', at = `alt="" loading="lazy" style="--at:${c[5]}"`;
   return `<button type="button" class="card ${held && 'held'} ${c[4].length ? 'plays' : ''} ${isTube(c) ? 'film' : ''} ${c[7] || ''}" data-i="${i}" aria-label="${c[0]}, ${c[2]}. ${verb(c[4])}">${held ? `<span class="glow">${img(c[1], at)}</span><span class="mini ${held}">${img(c[1], at)}</span>` : img(c[1], at)}${built(c)}<i class="plus"></i><div class="cap"><b>${c[0]}</b><em>${c[2]}</em><span><small>${c[3][0]}<u>${verb(c[4])}</u></small></span></div></button>`; };
-const halves = h => h.length > 8 && h.length < 12 ? [h.slice(0, h.length / 2), h.slice(h.length / 2)].map(x => `<div class="line">${x.join('')}</div>`).join('') : h.join('');
+const halves = h => h.length > 8 && h.length < 13 ? [h.slice(0, h.length / 2), h.slice(h.length / 2)].map(x => `<div class="line">${x.join('')}</div>`).join('') : h.join('');
 all('.tabs').forEach(box => {
   const key = box.dataset.set, set = SETS[key], names = Object.keys(set);
   box.innerHTML = `<div role="tablist" aria-label="Kinds of work">${names.map((n, i) => `<button type="button" role="tab" id="${key}${i}" aria-controls="${key}p" aria-selected="${!i}" tabindex="${i ? -1 : 0}">${n}</button>`).join('')}</div><div role="tabpanel" id="${key}p"></div>`;
