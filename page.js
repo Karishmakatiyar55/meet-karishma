@@ -48,16 +48,51 @@ all('.tabs').forEach(box => {
   box.innerHTML = `<div role="tablist" aria-label="Kinds of work">${names.map((n, i) => `<button type="button" role="tab" id="${key}${i}" aria-controls="${key}p" aria-selected="${!i}" tabindex="${i ? -1 : 0}">${n}</button>`).join('')}</div><div role="tabpanel" id="${key}p"></div>`;
   const tabs = all('[role=tab]', box), panel = box.lastElementChild;
   function choose(i) { const list = set[names[i]]; tabs.forEach((t, j) => { t.setAttribute('aria-selected', i === j); t.tabIndex = i === j ? 0 : -1; }); panel.setAttribute('aria-labelledby', key + i);
-    panel.innerHTML = `<div class="row ${list.length > 8 ? 'wall' : list[0][4][0]?.[0] === 'wide' ? 'land' : ''}">${list.map(card).join('')}</div>${list.filter(c => c[6]).map(c => `<a class="live" href="${c[6].replace(/&/g, '&amp;')}" target="_blank" rel="noopener">Talk to ${c[0].split(',')[0].replace(/^The/, 'the')}</a>`).join('')}`;
+    panel.innerHTML = `<div class="row ${list.length === 1 ? 'solo' : list.length > 8 ? 'wall' : list[0][4][0]?.[0] === 'wide' ? 'land' : ''}">${list.map(card).join('')}</div>${list.filter(c => c[6]).map(c => `<a class="live" href="${c[6].replace(/&/g, '&amp;')}" target="_blank" rel="noopener">Talk to ${c[0].split(',')[0].replace(/^The/, 'the')}</a>`).join('')}`;
     if (!calm.matches) panel.animate([{ opacity: 0, filter: 'blur(16px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 450, easing: 'ease-out' });
     panel.onclick = e => { const b = e.target.closest('.card'); if (b) reveal(list, +b.dataset.i); }; }
   tabs.forEach((t, i) => { t.onclick = () => choose(i); t.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const j = (i + d + tabs.length) % tabs.length; choose(j); tabs[j].focus(); } }; });
   choose(0);
 });
 
-// The technology.
-$('tech').innerHTML = TECH.map(([t, f, s, d, mine, go], i) => `<li>${img(s, `alt="" loading="lazy"`)}<p class="when">${f}</p><h4>${t}</h4><p>${d}</p><p class="mine">${mine}</p>${go ? `<button type="button" data-i="${i}">${go[0]}</button>` : ''}</li>`).join('');
-$('tech').onclick = e => { const b = e.target.closest('button'); if (b) { const [, tab, i] = TECH[b.dataset.i][5]; reveal(Object.values(FLAM)[tab], i); } };
+// The technology: a carousel that moves by itself, and waits when someone is exploring it.
+{
+  const ring = $('tech'), told = $('told'), nav = $('labnav'), hold = $('hold'), n = TECH.length, TURN = 5500;
+  ring.innerHTML = TECH.map(([t, f, s], i) => `<li data-i="${i}">${img(s, 'alt="" draggable="false"')}<div><span>${f}</span><h4>${t}</h4></div></li>`).join('');
+  told.innerHTML = TECH.map(([, , , d, mine, go], i) => `<li><p>${d}</p><p>${mine}</p>${go ? `<button type="button" data-i="${i}">${go[0]}</button>` : ''}</li>`).join('');
+  nav.innerHTML = TECH.map(([, f]) => `<button type="button" aria-label="${f}"><i></i>${f.split(',')[0]}</button>`).join('');
+  const cards = all('li', ring), notes = all('li', told), dots = all('button', nav), wrap = d => ((d + n / 2) % n + n) % n - n / 2;
+  let goal = 0, pos = 0, on = -1, spent = 0, last = 0, frame = 0, seen = false, over = false, keyed = false, paused = calm.matches, grab = null;
+  function lay() { const w = cards[0].offsetWidth; cards.forEach((c, i) => { const d = wrap(i - pos), a = Math.abs(d), s = Math.sign(d), near = Math.min(a, 1);
+      c.style.transform = `translateX(${s * w * (near * .8 + Math.max(0, a - 1) * .52)}px) translateZ(${-near * 170 - Math.max(0, a - 1) * 150}px) rotateY(${-s * near * 38}deg)`;
+      c.style.zIndex = 10 - Math.round(a * 2); c.style.opacity = Math.max(0, Math.min(1, 2.9 - a)); c.style.filter = a < .02 ? 'none' : `blur(${Math.min(5, a * 2.4)}px) brightness(${1 - near * .42})`; c.style.setProperty('--o', Math.max(0, 1 - a * 1.6)); }); }
+  function mark() { const k = ((Math.round(goal) % n) + n) % n; if (k === on) return; on = k; spent = 0; [cards, notes, dots].forEach(set => set.forEach((x, i) => x.classList.toggle('on', i === k))); dots.forEach((b, i) => { b.setAttribute('aria-current', i === k); b.firstChild.style.scale = '0 1'; }); }
+  function tick(t) { frame = 0; const dt = Math.min(60, t - last); last = t;
+    if (!grab && pos !== goal) { pos += (goal - pos) * (calm.matches ? 1 : 1 - Math.exp(-dt / 150)); if (Math.abs(goal - pos) < .001) pos = goal; lay(); }
+    const running = seen && !paused && !over && !keyed && !grab && !$('open').open;
+    if (running) { spent += dt; dots[on].firstChild.style.scale = `${Math.min(1, spent / TURN)} 1`; if (spent >= TURN) { goal++; mark(); } }
+    if (seen || pos !== goal) wake(); }
+  function wake() { frame ||= requestAnimationFrame(tick); }
+  const turn = i => { goal += wrap(i - goal); mark(); spent = 0; wake(); };
+  const say = () => { hold.textContent = paused ? 'Play' : 'Pause'; told.setAttribute('aria-live', paused ? 'polite' : 'off'); };
+  hold.onclick = () => { paused = !paused; say(); wake(); };
+  dots.forEach((b, i) => { b.onclick = () => turn(i); b.onpointerenter = e => { if (e.pointerType === 'mouse') turn(i); }; });
+  const lab = $('lab'); all('#tech,#told,#labnav').forEach(z => { z.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') over = true; }); z.addEventListener('pointerleave', () => { over = false; }); });
+  lab.addEventListener('focusin', e => { keyed = e.target !== hold && e.target.matches(':focus-visible'); }); lab.addEventListener('focusout', () => { keyed = false; });
+  lab.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && nav.contains(e.target)) { turn(on + d); dots[on].focus(); } });
+  const open = i => { const go = TECH[i][5]; if (go) reveal(Object.values(FLAM)[go[1]], go[2]); };
+  told.onclick = e => { const b = e.target.closest('button'); if (b) open(+b.dataset.i); };
+  ring.addEventListener('pointerdown', e => { if (e.button) return; grab = { x: e.clientX, from: pos, far: 0 }; ring.setPointerCapture(e.pointerId); });
+  ring.addEventListener('pointermove', e => { if (grab) { const d = e.clientX - grab.x; grab.far = Math.max(grab.far, Math.abs(d)); pos = grab.from - d / (cards[0].offsetWidth * .8); ring.classList.toggle('drag', grab.far > 6); lay(); }
+    else if (e.pointerType === 'mouse' && !calm.matches) { const r = ring.getBoundingClientRect(); ring.style.setProperty('--px', `${((e.clientX - r.left) / r.width - .5) * -22}px`); ring.style.setProperty('--py', `${((e.clientY - r.top) / r.height - .5) * -12}px`); } });
+  ring.addEventListener('pointerup', e => { if (!grab) return; const g = grab, d = e.clientX - g.x; grab = null; ring.classList.remove('drag');
+    if (g.far > 6) { const jump = Math.round(pos - g.from); goal = Math.round(g.from) + (jump || (Math.abs(d) > 40 ? -Math.sign(d) : 0)); mark(); spent = 0; }
+    else { const c = document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest('#tech li')).find(Boolean); if (c) { +c.dataset.i === on ? open(on) : turn(+c.dataset.i); } }
+    wake(); });
+  ring.addEventListener('pointercancel', () => { grab = null; ring.classList.remove('drag'); wake(); });
+  new IntersectionObserver(e => { seen = e.at(-1).isIntersecting; if (seen) wake(); }, { threshold: .25 }).observe(ring); new ResizeObserver(lay).observe(ring);
+  cards.forEach((c, i) => c.classList.toggle('opens', !!TECH[i][5])); mark(); lay(); say();
+}
 
 // The viewer: every piece runs inside a frame of its own shape.
 const box = $('open'), stage = $('stage'), dev = $('dev'), screen = $('screen'), SIZE = { phone: [390, 844, 13], desk: [1440, 900, 22], deck: [1600, 900, 18], wide: [1440, 900, 18], post: [504, 860, 0], still: [0, 0, 0] };
