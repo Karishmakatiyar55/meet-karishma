@@ -40,20 +40,33 @@ addEventListener('scroll', () => { due ||= requestAnimationFrame(place); }, { pa
 
 // Tabs of cards.
 const SETS = { FLAM, TYROO, CRAFT };
-const verb = v => !v.length || !v[0][1] ? 'Take a closer look' : /Video|Film/.test(v[0][1]) || /embed/.test(v[0][2]) ? 'Watch it here' : ['deck', 'wide'].includes(v[0][0]) ? 'Open it here' : 'Try it here';
+const verb = v => !v.length || !v[0][1] ? 'Take a closer look' : v[0][0] === 'still' ? 'See every picture' : /Video|Film/.test(v[0][1]) || /embed/.test(v[0][2]) ? 'Play it here' : ['deck', 'wide'].includes(v[0][0]) ? 'Open it here' : 'Try it here';
+const isTube = c => /youtube/.test(c[6] || '');
+const built = c => c[4].length > 1 && c[4][0][0] === 'still' ? c[4].slice(1).map(v => `<img class="cut" src="${v[2]}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`).join('') + `<span class="cuts">${c[4].map((v, k) => `<span class="${k ? '' : 'on'}" data-k="${k}"><i></i>${v[1]}</span>`).join('')}</span>` : '';
 const card = (c, i) => { const held = c[4].length && c[4][0][0] === 'phone' && !ORIGINAL[c[1]] && !FILMS[c[1]] ? c[4][0][0] : '', at = `alt="" loading="lazy" style="--at:${c[5]}"`;
-  return `<button type="button" class="card ${held && 'held'} ${c[4].length ? 'plays' : ''}" data-i="${i}" aria-label="${c[0]}, ${c[2]}. ${verb(c[4])}">${held ? `<span class="glow">${img(c[1], at)}</span><span class="mini ${held}">${img(c[1], at)}</span>` : img(c[1], at)}<i class="plus"></i><div class="cap"><b>${c[0]}</b><em>${c[2]}</em><span><small>${c[3][0]}<u>${verb(c[4])}</u></small></span></div></button>`; };
+  return `<button type="button" class="card ${held && 'held'} ${c[4].length ? 'plays' : ''} ${isTube(c) ? 'film' : ''} ${c[7] || ''}" data-i="${i}" aria-label="${c[0]}, ${c[2]}. ${verb(c[4])}">${held ? `<span class="glow">${img(c[1], at)}</span><span class="mini ${held}">${img(c[1], at)}</span>` : img(c[1], at)}${built(c)}<i class="plus"></i><div class="cap"><b>${c[0]}</b><em>${c[2]}</em><span><small>${c[3][0]}<u>${verb(c[4])}</u></small></span></div></button>`; };
+const halves = h => h.length > 8 && h.length < 12 ? [h.slice(0, h.length / 2), h.slice(h.length / 2)].map(x => `<div class="line">${x.join('')}</div>`).join('') : h.join('');
 all('.tabs').forEach(box => {
   const key = box.dataset.set, set = SETS[key], names = Object.keys(set);
   box.innerHTML = `<div role="tablist" aria-label="Kinds of work">${names.map((n, i) => `<button type="button" role="tab" id="${key}${i}" aria-controls="${key}p" aria-selected="${!i}" tabindex="${i ? -1 : 0}">${n}</button>`).join('')}</div><div role="tabpanel" id="${key}p"></div>`;
   const tabs = all('[role=tab]', box), panel = box.lastElementChild;
   function choose(i) { const list = set[names[i]]; tabs.forEach((t, j) => { t.setAttribute('aria-selected', i === j); t.tabIndex = i === j ? 0 : -1; }); panel.setAttribute('aria-labelledby', key + i);
-    panel.innerHTML = `<div class="row ${list.length === 1 ? 'solo' : list.length > 8 ? 'wall' : list[0][4][0]?.[0] === 'wide' ? 'land' : ''}">${list.map(card).join('')}</div>${list.filter(c => c[6]).map(c => `<a class="live" href="${c[6].replace(/&/g, '&amp;')}" target="_blank" rel="noopener">Talk to ${c[0].split(',')[0].replace(/^The/, 'the')}</a>`).join('')}`;
+    panel.innerHTML = `<div class="row ${list.length === 1 ? 'solo' : list.some(c => c[4][0]?.[0] === 'still') ? 'duo' : list.length > 8 ? 'wall' : list[0][4][0]?.[0] === 'wide' ? 'land' : ''}">${halves(list.map(card))}</div>${list.filter(c => c[6]).map(c => `<a class="live" href="${c[6].replace(/&/g, '&amp;')}" target="_blank" rel="noopener">${isTube(c) ? `${c[0]} on YouTube` : `Talk to ${c[0].split(',')[0].replace(/^The/, 'the')}`}</a>`).join('')}`;
     if (!calm.matches) panel.animate([{ opacity: 0, filter: 'blur(16px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 450, easing: 'ease-out' });
-    panel.onclick = e => { const b = e.target.closest('.card'); if (b) reveal(list, +b.dataset.i); }; }
+    panel.onclick = e => { const b = e.target.closest('.card'), k = e.target.closest('.cuts > span'); if (k) cut(b, +k.dataset.k); else if (b) reveal(list, +b.dataset.i); }; }
   tabs.forEach((t, i) => { t.onclick = () => choose(i); t.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const j = (i + d + tabs.length) % tabs.length; choose(j); tabs[j].focus(); } }; });
   choose(0);
 });
+
+// Breakups: hovering a 3D piece plays through its stages, and each stage has its own label to choose.
+const cut = (b, k) => { all('.cuts > span', b).forEach((x, i) => x.classList.toggle('on', i === k)); all('.cut', b).forEach((x, i) => x.classList.toggle('on', i === k - 1)); };
+all('.tabs').forEach(box => { let timer = 0, live = null;
+  const stop = () => { clearInterval(timer); if (live) { live.classList.remove('playing'); cut(live, 0); } live = null; };
+  box.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('.card'), k = e.target.closest('.cuts > span');
+    if (b !== live) { stop(); if (b?.querySelector('.cuts')) { live = b; let i = 0; const n = all('.cut', b).length + 1; all('.cut', b).forEach(x => { x.loading = 'eager'; });
+      if (!calm.matches) { b.classList.add('playing'); timer = setInterval(() => { if (!b.isConnected || $('open').open) return; i = all('.cuts > span', b).findIndex(x => x.classList.contains('on')); cut(b, (i + 1) % n); }, 1700); } } }
+    if (k && live) { clearInterval(timer); live.classList.remove('playing'); cut(live, +k.dataset.k); } });
+  box.addEventListener('pointerleave', stop); });
 
 // The technology: a carousel that moves by itself, and waits when someone is exploring it.
 {
@@ -65,7 +78,7 @@ all('.tabs').forEach(box => {
   let goal = 0, pos = 0, on = -1, spent = 0, last = 0, frame = 0, seen = false, over = false, keyed = false, paused = calm.matches, grab = null;
   function lay() { const w = cards[0].offsetWidth; cards.forEach((c, i) => { const d = wrap(i - pos), a = Math.abs(d), s = Math.sign(d), near = Math.min(a, 1);
       c.style.transform = `translateX(${s * w * (near * .8 + Math.max(0, a - 1) * .52)}px) translateZ(${-near * 170 - Math.max(0, a - 1) * 150}px) rotateY(${-s * near * 38}deg)`;
-      c.style.zIndex = 10 - Math.round(a * 2); c.style.opacity = Math.max(0, Math.min(1, 2.9 - a)); c.style.filter = a < .02 ? 'none' : `blur(${Math.min(5, a * 2.4)}px) brightness(${1 - near * .42})`; c.style.setProperty('--o', Math.max(0, 1 - a * 1.6)); }); }
+      c.style.zIndex = 10 - Math.round(a * 2); c.style.opacity = Math.max(0, Math.min(1, 2.9 - a)); c.style.filter = a < .02 ? 'none' : `blur(${Math.min(5, a * 2.4)}px) brightness(${1 - near * .42}) grayscale(${near})`; c.style.setProperty('--o', Math.max(0, 1 - a * 1.6)); }); }
   function mark() { const k = ((Math.round(goal) % n) + n) % n; if (k === on) return; on = k; spent = 0; [cards, notes, dots].forEach(set => set.forEach((x, i) => x.classList.toggle('on', i === k))); dots.forEach((b, i) => { b.setAttribute('aria-current', i === k); b.firstChild.style.scale = '0 1'; }); }
   function tick(t) { frame = 0; const dt = Math.min(60, t - last); last = t;
     if (!grab && pos !== goal) { pos += (goal - pos) * (calm.matches ? 1 : 1 - Math.exp(-dt / 150)); if (Math.abs(goal - pos) < .001) pos = goal; lay(); }
@@ -103,10 +116,10 @@ new ResizeObserver(fit).observe(stage);
 function mount() { clearTimeout(slow); const c = now[at], v = c[4][view]; kind = v ? v[0] : 'still'; dev.className = kind; stage.classList.remove('ready', 'slow'); $('backdrop').innerHTML = img(c[1], 'alt=""'); screen.innerHTML = '';
   const url = v && v[2], done = () => { clearTimeout(slow); stage.classList.add('ready'); };
   if (!url) { screen.innerHTML = img(c[1], `alt="${c[0]}, ${c[2]}"`); done(); }
-  else if (/\.webp$/.test(url)) { screen.innerHTML = `<img src="${url}" alt="${c[0]}, ${c[2]}">`; done(); }
+  else if (/\.(webp|png|jpe?g)$/.test(url)) { screen.innerHTML = `<img src="${url}" alt="${c[0]}, ${c[2]}">`; done(); }
   else if (/\.mp4$/.test(url)) { screen.innerHTML = `<video src="${url}" controls autoplay muted playsinline aria-label="${c[0]}"></video>`; done(); }
-  else { const f = document.createElement('iframe'); f.title = `${c[0]}, ${c[2]}`; f.allow = 'autoplay; fullscreen; microphone; camera; encrypted-media; picture-in-picture; clipboard-write'; f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-modals allow-presentation allow-popups allow-popups-to-escape-sandbox'); f.onload = () => setTimeout(() => f.isConnected && done(), 350); f.src = url; screen.append(f); $('away').href = url; slow = setTimeout(() => stage.classList.add('slow'), 12000); }
-  all('button', $('views')).forEach((b, i) => b.setAttribute('aria-pressed', i === view)); $('grow').hidden = !stage.requestFullscreen || !url; $('ox').hidden = !(v && !v[1]); $('live').hidden = !c[6]; if (c[6]) $('live').href = c[6]; fit(); }
+  else { const f = document.createElement('iframe'); f.title = `${c[0]}, ${c[2]}`; f.allow = 'autoplay; accelerometer; gyroscope; fullscreen; microphone; camera; encrypted-media; picture-in-picture; clipboard-write'; f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-modals allow-presentation allow-popups allow-popups-to-escape-sandbox'); f.onload = () => setTimeout(() => f.isConnected && done(), 350); f.src = url; screen.append(f); $('away').href = url; slow = setTimeout(() => stage.classList.add('slow'), 12000); }
+  all('button', $('views')).forEach((b, i) => b.setAttribute('aria-pressed', i === view)); $('grow').hidden = !stage.requestFullscreen || !url; $('ox').hidden = !(v && !v[1]); $('live').hidden = !c[6]; if (c[6]) { $('live').href = c[6]; $('live').textContent = isTube(c) ? 'Watch on YouTube' : 'Open it live in a new tab'; } fit(); }
 function paint() { const [t, , y, pts, views] = now[at]; view = 0; $('od').scrollTop = 0; $('ot').textContent = t; $('oy').textContent = y; $('ob').innerHTML = pts.map(p => `<li>${p}</li>`).join('');
   $('views').innerHTML = views.length > 1 ? views.map(([, l], i) => `<button type="button" data-i="${i}">${l}</button>`).join('') : ''; $('open').querySelector('.pn').hidden = now.length < 2; mount(); }
 function reveal(list, i) { now = list; at = i; box.showModal(); paint(); }

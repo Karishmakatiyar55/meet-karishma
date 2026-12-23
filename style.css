@@ -42,7 +42,7 @@ h3{font-weight:500;font-size:clamp(18px,1.5vw,22px);line-height:1.3}
 #strips{display:flex;gap:14px;height:min(560px,68vh);margin-top:clamp(32px,4vw,60px)}
 #strips li{flex:1 1 0;transition:flex-grow .6s cubic-bezier(.2,.8,.2,1)}
 #strips a{position:relative;width:100%;height:100%;overflow:hidden;background:#111;color:#fff;display:block;text-decoration:none}
-#strips img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--at,50% 50%);filter:blur(1.5px) brightness(.72);scale:1.04;transition:filter .5s,scale .8s}
+#strips img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--at,50% 50%);filter:grayscale(1) blur(1.5px) brightness(.8);scale:1.04;transition:filter .5s,scale .8s}
 #strips .t{position:absolute;left:0;right:0;bottom:0;padding:110px 20px 20px;background:linear-gradient(#0000,#000c 60%,#000)}
 #strips .n{position:absolute;top:14px;left:20px;font-weight:300;font-size:24px;text-shadow:0 0 14px #000}
 #strips .t p{width:320px;max-width:100%;font-size:15px;line-height:1.45;display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .5s,opacity .4s}#strips .t p span{overflow:hidden}
@@ -117,7 +117,7 @@ dialog[open]{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,25vw,3
 #stage:fullscreen #dev.deck{border-color:#000;box-shadow:none}
 #wait{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:14px;transition:opacity .3s}.ready #wait{opacity:0;visibility:hidden}#away,.slow #wait span{display:none}.slow #away{display:inline}
 #od{padding:70px 28px 24px;display:flex;flex-direction:column;align-items:start;overflow:auto}#od h2{font-size:clamp(26px,2.4vw,38px);margin-top:4px}#ob{margin-block:18px 24px}
-#views{display:flex;gap:22px;margin-bottom:18px}#views:empty{display:none}#views button{border:0;background:none;padding:0;min-height:44px;color:#6b6b6b;border-bottom:2px solid #0000}#views [aria-pressed=true]{color:#111;border-color:#111}
+#views{display:flex;flex-wrap:wrap;gap:0 22px;margin-bottom:18px}#views:empty{display:none}#views button{border:0;background:none;padding:0;min-height:44px;color:#6b6b6b;border-bottom:2px solid #0000}#views [aria-pressed=true]{color:#111;border-color:#111}
 #grow,#whole{border:0;background:#111;color:#fff;padding:11px 24px;border-radius:40px}#grow:hover{background:#444}#whole{background:#fff;color:#111;margin-top:28px}#whole:hover{background:#ccc}#ox{font-size:14px;color:#555;margin-top:14px}
 .pn{margin-top:auto;padding-top:30px;display:flex;gap:22px}.pn button,#shut{border:0;background:none;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:4px}#shut{position:absolute;top:14px;right:26px;z-index:1}
 [hidden]{display:none!important}
@@ -145,3 +145,12 @@ dialog[open]{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,25vw,3
 @media(max-width:999px){.solo .card,.solo .card:hover{grid-template-columns:minmax(0,1fr)}.solo .cap{padding:16px}.solo .plus{top:auto;bottom:14px}}
 #hold{flex:none}#tech h4{text-wrap:balance}
 #tech .on.opens{cursor:pointer}
+.row.duo{display:grid;height:auto}.line{display:flex;gap:12px;height:clamp(230px,23vw,330px)}
+.card img{transition:scale .9s cubic-bezier(.2,.8,.2,1),filter .5s,opacity .5s}.cut{opacity:0}.cut.on{opacity:1}
+.cuts{position:absolute;z-index:1;top:14px;left:18px;right:60px;display:flex;gap:4px 14px;opacity:0;transition:opacity .3s;font-size:14px;text-shadow:0 0 8px #000,0 0 3px #000}.cuts>span{position:relative;padding:8px 0;color:#ddd;white-space:nowrap}.cuts>.on{color:#fff}.cuts i{position:absolute;left:0;right:0;bottom:3px;height:2px;background:#fff9}.cuts .on i{background:#fff}.playing .cuts .on i{animation:run 1.7s linear;transform-origin:0 0}
+@keyframes run{from{scale:0 1}}
+@media(hover:hover) and (min-width:1000px){.card:hover .cuts,.card:focus-visible .cuts{opacity:1}.row:hover .card:not(:hover) img{filter:grayscale(1)}}
+@media(max-width:999px),(hover:none){.row.duo{display:flex}.line{display:contents}.duo .card{flex:0 0 min(84vw,560px);height:min(420px,96vw)}.cuts{opacity:1}}.duo .cap{padding-top:54px;background:linear-gradient(#0000,#000a 60%,#000d)}
+
+@media(hover:hover) and (min-width:1000px){.duo .tall:hover,.duo .tall:focus-visible{flex-grow:1.9}}
+.film .plus{inset:0;margin:auto;width:76px;height:76px;background:#fff;color:#111}.film .plus::after{display:none}.film .plus::before{width:0;height:0;background:none;border:solid #0000;border-width:14px 0 14px 24px;border-left-color:currentColor;margin-left:6px}.film:hover .plus{rotate:none!important;scale:1.12}.plus{transition:rotate .4s,scale .4s,background .3s,color .3s}
