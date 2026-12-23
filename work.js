@@ -1,5 +1,5 @@
 // Everything the page shows. Each card: [title, picture, org and year, bullets, views, where to focus the picture when narrow].
-// A view is [frame, label, address]. Frames: phone, desk, deck, kiosk, post.
+// A view is [frame, label, address]. Frames: phone, desk, deck, wide, post.
 const yt = id => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`;
 const post = id => ['post', 'Post', `https://www.linkedin.com/embed/feed/update/urn:li:activity:${id}`], drive = id => ['phone', 'Video', `https://drive.google.com/file/d/${id}/preview`];
 const app = u => [['phone', 'Phone', u], ['desk', 'Desktop', u]], deck = u => [['deck', 'Deck', u]];
@@ -8,32 +8,44 @@ const OLD = 'https://karishma3dartist.weebly.com/uploads/8/2/3/8/82383814/', ORI
 const FILMS = { pikachu: 'https://i.ytimg.com/vi/3ZhCw7l_yNs/maxresdefault.jpg', laundry: 'https://i.ytimg.com/vi/QYJQD70nh6Q/maxresdefault.jpg', neon: 'https://drive.google.com/thumbnail?id=1lgQy94iuVqGiSaBVkazZEet-KfKBYWcK&sz=w1080' };
 const src = n => ORIGINAL[n] ? OLD + ORIGINAL[n] : FILMS[n] || `w/${n}.webp`;
 const BRANDS = [
+  ['Hyundai', 'hyundai.svg', 'Airboard delivery', 'Flam'],
+  ['Google', 'google.svg', 'Airboard delivery at Flam. Pixel 6a in AR at Tyroo', 'Flam and Tyroo'],
+  ['Samsung', 'samsung.svg', 'Airboard delivery', 'Flam'],
+  ['Amazon', 'amazon.png', 'Smart Basket, from first search to AI-styled bundle', 'Art Director, 2024 to 2025'],
   ['Flipkart', 'flipkart.png', 'Silver, Best Use of AR. 24.5 million people reached', 'CIDCA, 2023'],
   ['Snapchat', 'snapchat.svg', '1st in the Snapchat Lens Hackathon by Flipkart Labs', '2023'],
-  ['Amazon', 'amazon.png', 'Smart Basket, from first search to AI-styled bundle', 'Art Director, 2024 to 2025'],
   ['Zepto', 'zepto.png', 'A Diwali game lens for ten-minute delivery', 'Tyroo'],
-  ['Google', 'google.svg', 'Pixel 6a, unboxed in AR', 'Tyroo'],
-  ['Meta', 'meta.svg', 'Interactive video inside WhatsApp', 'Working prototype, Flam'],
-  ['JioHotstar', 'jiohotstar.png', 'Shoppable video across a working copy of the app', 'Prototype and pitch, Flam'],
-  ['bigbasket', 'bigbasket.svg', 'Ads you can play with, from search to basket', 'Working prototype, Flam']];
+  ['Meta', 'meta.svg', 'How interactive video fits social and chat', 'Product concepts, Flam'],
+  ['JioHotstar', 'jiohotstar.png', 'How playable ads fit an OTT platform', 'Product concept and pitch, Flam'],
+  ['bigbasket', 'bigbasket.svg', 'How interactive video fits grocery', 'Product concept, Flam']];
 
+// The technology: [title, field, picture, what it does, Karishma's part, [link text, tab, card]].
+const TECH = [
+  ['Change one thing. Keep the film.', 'Interactive video', 'tech-video', 'Only the product changes, or only the scene, inside a video that is already running. Everything else stays as it was.', 'Worked out the pipeline logic for the swap, closely with the engineering team.', ['Try a swap', 0, 3]],
+  ['A face people will talk to.', 'Visual agents, Fantom model', 'tech-agent', 'Appearance, skin and lip sync, held together while the agent speaks.', 'Shaped lip sync and appearance through feedback, and worked on the prototypes that test it.', ['Meet an agent', 1, 0]],
+  ['A voice of its own.', 'Text to speech, Finesse model', 'tech-voice', 'Turns written answers into natural speech, on Flam’s own model.', 'Worked closely with the team that trained and fine-tuned it.'],
+  ['Answers that hold up.', 'RAG and language models', 'tech-knowledge', 'An agent for a public service has to answer from the right document, not from a guess.', 'Worked with the fine-tuning team on chunking, context efficiency and fewer hallucinations.'],
+  ['Weeks of work, now hours.', 'Automation', 'tech-automation', 'Research, training, reporting and delivery, set up as pipelines the whole team uses.', 'Built the central repository, the training module with a live agent, the dashboards and the fast output pipeline.'],
+  ['Any place can be the screen.', 'Airboards, augmented reality', 'tech-airboard', 'Scan a code and the scene in front of you comes alive. No app to install.', 'Delivered Airboards for Hyundai, Google and Samsung.']];
+
+// A card can carry a seventh value: the address its live version opens at in a new tab.
+const wide = u => [['wide', 'Agent', u]];
 const FLAM = {
-  'Prototypes': [
-    ['Flicks inside JioHotstar', 'jiohotstar', 'Flam × JioHotstar', ['A working copy of the streaming app', 'Playable ads in the stream, banners, micro-dramas and search', 'The client sees the product where it would live'], app('https://flicks-jiohotstar-demo-aifr.vercel.app/'), '66% 50%'],
-    ['Flicks inside noon', 'noon', 'Flam × noon', ['27 ad placements across noon, supermall, Food, Minutes and NowNow', 'Tap an option in the video and the price and button follow'], app('https://noon-x-flicks-poc.vercel.app/'), '66% 50%'],
-    ['Flicks inside bigbasket', 'bigbasket', 'Flam × bigbasket', ['Interactive video from home and search to the basket', 'Every placement is one tap away in the side list'], app('https://flicks-bigbasket-demo.vercel.app/'), '66% 50%'],
-    ['Every brand surface, interactive', 'whatsapp', 'Flam × WhatsApp', ['Find, try and pay without leaving the chat', 'Eleven steps, from first message to shopping from Status'], app('https://whatsapp-x-flicks-poc.vercel.app/'), '71% 50%'],
-    ['911 GT3. Pick yours.', 'porsche', 'Flick, Porsche concept', ['Swap the car’s colour while the film keeps playing', 'One button takes you to the configurator'], deck('https://flicks.flamapp.live/s/6b26f8263f5e17a3c5c7b114'), '25% 50%']],
+  'Concepts by industry': [
+    ['OTT platforms', 'jiohotstar', 'Ads you can play, inside the stream', ['Placed in the stream, banners, micro-dramas and search', 'Built into a working copy of the app, so the team sees the fit at once'], app('https://flicks-jiohotstar-demo-aifr.vercel.app/'), '66% 50%'],
+    ['Marketplaces', 'noon', 'Video that sells as it plays', ['27 placements across shopping, food and quick delivery', 'Tap an option in the video and the price and button follow'], app('https://noon-x-flicks-poc.vercel.app/'), '66% 50%'],
+    ['Grocery', 'bigbasket', 'From search to basket', ['Interactive video from home and search through to the basket', 'Every placement is one tap away in the side list'], app('https://flicks-bigbasket-demo.vercel.app/'), '66% 50%'],
+    ['Automotive', 'porsche', 'A launch film you configure', ['Swap the car’s colour while the film keeps playing', 'One button takes you to the configurator'], deck('https://flicks.flamapp.live/s/6b26f8263f5e17a3c5c7b114'), '25% 50%']],
   'Talking agents': [
-    ['Sakshi, your RTO guide', 'sakshi', 'RTO Maharashtra concept', ['A visual agent for licences, permits and payments', 'Starts with a hello instead of a form', 'More than one language'], app('https://rto-sakshi-assist.lovable.app'), '30% 50%'],
-    ['Order by talking', 'kiosk', 'McDonald’s kiosk prototype, Riyadh', ['Say what you want and the kiosk builds the order', 'The full menu stays there for people who prefer to tap'], [['kiosk', '', 'w/kiosk.webp']], '88% 50%'],
-    ['Riya', 'riya', 'Flam visual agent', ['A face-to-face conversation in the browser', 'Opens from a link'], [['phone', '', 'w/riya.webp']], '50% 50%']],
+    ['Sakshi, a guide to transport services', 'sakshi', 'Public services concept', ['Licences, permits and payments, in conversation', 'Starts with a hello instead of a form', 'More than one language'], wide('https://rto-sakshi-assist.lovable.app'), '30% 50%', 'https://rto-sakshi-assist.lovable.app'],
+    ['The kiosk, order by talking', 'kiosk', 'Restaurant kiosk concept', ['Say what you want and the kiosk builds the order', 'The full menu stays there for people who prefer to tap'], [['wide', '', 'w/kiosk.webp']], '100% 50%', 'https://flam-dev--demo-aistra-demoaistra-ui.ap-south.modal.run/demo/mcd/?key=wbyj8jP2XUdasKTlDsd3iuojwJPO0XbL'],
+    ['Riya', 'riya', 'Face-to-face agent', ['A conversation in the browser', 'Opens from a link'], [['wide', '', 'w/riya.webp']], '50% 50%', 'https://app.talk.flamapp.ai/share?project_id=6b20ce1c99eeae3c57e4396c&client_key=ak_jxxsesk6ojgm4g1']],
   'Pitch decks': [
-    ['Building the vision, together', 'delhi', 'Flam × Government of Delhi', ['15 interactive slides that run in the browser', 'Airboards, visual agent, kiosk, voice agent and Flicks in one story'], deck('https://flamxgovofdelhi.lovable.app/'), '70% 50%'],
+    ['Building the vision, together', 'delhi', 'Government of Delhi', ['15 interactive slides that run in the browser', 'Airboards, visual agent, kiosk, voice agent and video in one story'], deck('https://flamxgovofdelhi.lovable.app/'), '70% 50%'],
     ['Scan a QR. Explore in 3D.', 'delhi2', 'Same deck, slide 5', ['The room can scan and try it during the pitch', 'Opens on a phone with no app'], deck('https://flamxgovofdelhi.lovable.app/#5'), '85% 50%'],
-    ['Flicks for JioHotstar', 'jiodeck', 'Flam × JioHotstar', ['A ten-slide pitch with live ads inside the slides', 'Pairs with the working prototype'], deck('https://flam-jiohotstar-deck.vercel.app/'), '75% 50%'],
-    ['You didn’t watch an ad. You directed one.', 'fronx', 'Flicks keynote', ['Opens with a live ad the audience can change', 'Colour, world and model all switch in place'], deck('https://storage.googleapis.com/bucket-fi-production-apps-0672ab2d/original/videos/je5w7lyzpm28wxl1jeygvr5k.html#1'), '55% 50%']],
-  'Automation': [['Central repository', 'One home for the team’s work'], ['Training module', 'With a live agent'], ['Dashboards', 'Kept up to date'], ['Delivery workflows', 'Research, reporting, QA and handoffs']]};
+    ['Interactive video for OTT', 'jiodeck', 'Streaming platform', ['A ten-slide pitch with live ads inside the slides', 'Pairs with the working prototype'], deck('https://flam-jiohotstar-deck.vercel.app/'), '75% 50%']],
+  'Presentation': [
+    ['You didn’t watch an ad. You directed one.', 'fronx', 'Keynote', ['Opens with a live ad the audience can change', 'Colour, world and model all switch in place'], deck('https://storage.googleapis.com/bucket-fi-production-apps-0672ab2d/original/videos/je5w7lyzpm28wxl1jeygvr5k.html#1'), '50% 50%']]};
 
 const TYROO = {
   'Brand lenses': [['Zepto', 'A Diwali game about quick delivery', '1umGDhtK5UQ9tmhppDzu49KmEBcFrBiAF'], ['Google Pixel 6a|pixel', 'Phone features revealed in AR', '188YcGtCJE2e-JJlUjfx5_C1CFkaPhVoU'], ['Coca-Cola|coke', 'A game that turns the sky into the playground', '11HXzKtPOKuBAjnsK06rufVMc56tbkwhK'], ['SBI', 'Kick a real ball. Foot tracking keeps score', '16uL7G1nlLDKt-yY1yfhF13ECKzk-oJmM'], ['Myntra', 'Raise your eyebrows to change the look', '1_dJ-AQ56EVVe-8LWZFqfAh0SpH7VzlH0'], ['Meesho', 'Tilt your head to find your Trendz style'], ['OnePlus Nord|oneplus', 'A phone, larger than life', '1jAB0KxbYws3PExDITMTIbeNrEPVlnStd'], ['realme', 'Phone reveal as a football game', '17v6SlrgVe2Y93GYyxCkK5JkWQ2KoodcK'], ['Mamaearth', 'Try a lip shade, then buy it', '1bUt4_Y7JnLvJv1eVE9kkgFdNgWsMgkUb'], ['John Jacobs|johnjacobs', 'Sunglasses you can try on in 3D', '1OOLBJ84yrYIsrhXzxM33b5gY3xsmXFG9'], ['AJIO|ajio', 'Guess the price of the deal', '12GV2oAWpIPQKOQDugArp7R3aHCXrCfSY'], ['Yippee', 'Funny faces, comic-book style', '101RR8ss7eHfnkQqza__mDNXf8LupvU1N'], ['Oppo Reno 8T|oppo', 'A phone reveal you play', '1XhQXyH-K0rtUkkrNsLrqoCqDtbkWXLEF'], ['BBLUNT', 'Hair colour try-on', '1thdM5s-Dj2MsqOI2K-aaC5XI_Sezj563'], ['Navratri', 'Face and jewellery tracking', '1-HQpeyz1ZEo09i4BbJ5SL2sn1-OIdt-g'], ['Christmas', 'Voice recognition and 3D animation', '1Hub_2CjNCvuMFGBJ61NVVN9gnLPp6lOU']]
