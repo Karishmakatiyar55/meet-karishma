@@ -1,0 +1,10 @@
+# Portfolio
+
+Plain HTML, CSS and JavaScript. No build step. Serve the folder with any static server, for example `python3 -m http.server`.
+
+- `work.js`: every card, its text and its link
+- `page.js`: hover, tabs, career map and dialog
+- `ink.js`: the WebGL ink portrait
+- `w/`, `logos/`, `clips/`: pictures, brand logos and video
+
+Never put a prototype link that contains an access key in this repository.
