@@ -75,7 +75,7 @@ const step = d => { at = (at + d + now.length) % now.length; paint(); };
 $('views').onclick = e => { const b = e.target.closest('button'); if (b) { view = +b.dataset.i; mount(); } };
 $('grow').onclick = () => stage.requestFullscreen().catch(() => {}); document.addEventListener('fullscreenchange', fit);
 $('prev').onclick = () => step(-1); $('next').onclick = () => step(1); $('shut').onclick = () => box.close();
-box.addEventListener('close', () => { clearTimeout(slow); screen.innerHTML = ''; });
+box.addEventListener('close', () => { if (box.open) return; clearTimeout(slow); screen.innerHTML = ''; });
 box.addEventListener('click', e => { if (e.target === box) box.close(); });
 box.addEventListener('keydown', e => { if (now.length < 2 || e.target.tagName === 'VIDEO') return; if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
 
