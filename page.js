@@ -1,6 +1,7 @@
 {
 const $ = id => document.getElementById(id), all = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), canHover = matchMedia('(hover: hover)');
+const img = (n, x = '') => `<img src="${src(n)}" onerror="this.onerror=null;this.src='w/${n}.webp'" ${x}>`;
 const pic = ink($('ink'), 'karishma.webp');
 
 // Letters that smear and sharpen.
@@ -25,8 +26,8 @@ row.addEventListener('focusout', () => { held = null; pick(null); });
 row.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { held = held === b ? null : b; pick(held); } });
 
 // A glimpse of every stop.
-$('strips').innerHTML = [['flam', 'Flam', 'Now', 'jiohotstar', 'Prototypes clients can use, agents that talk, decks that run.', '68% 50%'], ['amazon', 'Amazon', '2024', 'basket', 'Smart Basket: one search becomes the whole outfit.', '50% 50%'], ['tyroo', 'Tyroo', '2021', 'l-sbi', 'AR lenses for Zepto, Google Pixel, SBI, Myntra and more.', '35% 60%'], ['wins', 'Snapchat wins', '2022', 'neon', 'From third place to first in a year.', '50% 30%'], ['craft', 'Craft', '2016', 'car', '3D, painting and film. Where the eye was trained.', '60% 50%']]
-  .map(([id, t, y, src, d, at], i) => `<li class="${i ? '' : 'on'}"><a href="#${id}"><img src="w/${src}.webp" alt="" style="--at:${at}"><span class="n">${y}</span><div class="t"><h3>${t}</h3><p><span>${d}</span></p></div></a></li>`).join('');
+$('strips').innerHTML = [['flam', 'Flam', 'Now', 'jiohotstar', 'Prototypes clients can use, agents that talk, decks that run.', '30% 12%'], ['amazon', 'Amazon', '2024', 'basket', 'Smart Basket: one search becomes the whole outfit.', '50% 50%'], ['tyroo', 'Tyroo', '2021', 'l-sbi', 'AR lenses for Zepto, Google Pixel, SBI, Myntra and more.', '35% 60%'], ['wins', 'Snapchat wins', '2022', 'neon', 'From third place to first in a year.', '50% 30%'], ['craft', 'Craft', '2016', 'car', '3D, painting and film. Where the eye was trained.', '60% 50%']]
+  .map(([id, t, y, s, d, at], i) => `<li class="${i ? '' : 'on'}"><a href="#${id}">${img(s, `alt="" style="--at:${at}"`)}<span class="n">${y}</span><div class="t"><h3>${t}</h3><p><span>${d}</span></p></div></a></li>`).join('');
 const openStrip = e => { const li = e.target.closest('li'); if (li) all('li', $('strips')).forEach(l => l.classList.toggle('on', l === li)); };
 $('strips').addEventListener('pointerover', e => { if (e.pointerType === 'mouse') openStrip(e); }); $('strips').addEventListener('focusin', openStrip);
 
@@ -39,7 +40,9 @@ addEventListener('scroll', () => { due ||= requestAnimationFrame(place); }, { pa
 
 // Tabs of cards.
 const SETS = { FLAM, TYROO, CRAFT };
-const card = (c, i) => `<button type="button" class="card" data-i="${i}" aria-label="${c[0]}, ${c[2]}. Open"><img src="w/${c[1]}.webp" alt="" loading="lazy" style="--at:${c[5]}"><i class="plus"></i><div class="cap"><b>${c[0]}</b><em>${c[2]}</em><span><small>${c[3][0]}</small></span></div></button>`;
+const verb = v => !v.length || !v[0][1] ? 'Take a closer look' : /Video|Film/.test(v[0][1]) || /embed/.test(v[0][2]) ? 'Watch it here' : v[0][0] === 'deck' ? 'Open it here' : 'Try it here';
+const card = (c, i) => { const held = c[4].length && ['phone', 'kiosk'].includes(c[4][0][0]) && !ORIGINAL[c[1]] && !FILMS[c[1]] ? c[4][0][0] : '', at = `alt="" loading="lazy" style="--at:${c[5]}"`;
+  return `<button type="button" class="card ${held && 'held'} ${c[4].length ? 'plays' : ''}" data-i="${i}" aria-label="${c[0]}, ${c[2]}. ${verb(c[4])}">${held ? `<span class="glow">${img(c[1], at)}</span><span class="mini ${held}">${img(c[1], at)}</span>` : img(c[1], at)}<i class="plus"></i><div class="cap"><b>${c[0]}</b><em>${c[2]}</em><span><small>${c[3][0]}<u>${verb(c[4])}</u></small></span></div></button>`; };
 all('.tabs').forEach(box => {
   const key = box.dataset.set, set = SETS[key], names = Object.keys(set);
   box.innerHTML = `<div role="tablist" aria-label="Kinds of work">${names.map((n, i) => `<button type="button" role="tab" id="${key}${i}" aria-controls="${key}p" aria-selected="${!i}" tabindex="${i ? -1 : 0}">${n}</button>`).join('')}</div><div role="tabpanel" id="${key}p"></div>`;
@@ -52,16 +55,29 @@ all('.tabs').forEach(box => {
   choose(0);
 });
 
-// One piece, large.
-const box = $('open'), KEYED = ['kiosk', 'riya']; let now = [], at = 0;
-function paint() { const [t, src, y, pts, href] = now[at]; $('ot').textContent = t; $('oy').textContent = y; const im = $('oi').firstChild; im.src = `w/${src}.webp`; im.alt = `${t}, ${y}`; $('ob').innerHTML = pts.map(p => `<li>${p}</li>`).join('');
-  $('ol').hidden = !href; if (href) { $('ol').href = href; $('ol').textContent = /linkedin/.test(href) ? 'See the post' : /youtube/.test(href) ? 'Watch the film' : 'Open it live'; } $('ox').hidden = !KEYED.includes(src);
-  if (!calm.matches) im.animate([{ filter: 'blur(20px)', opacity: .3 }, { filter: 'blur(0)', opacity: 1 }], { duration: 420, easing: 'ease-out' }); }
-function reveal(list, i) { now = list; at = i; paint(); box.showModal(); }
+// The viewer: every piece runs inside a frame of its own shape.
+const box = $('open'), stage = $('stage'), dev = $('dev'), screen = $('screen'), SIZE = { phone: [390, 844, 13], desk: [1440, 900, 22], deck: [1600, 900, 18], kiosk: [1080, 1920, 34], post: [504, 860, 0], still: [0, 0, 0] };
+let now = [], at = 0, view = 0, kind = 'still', slow = 0;
+function fit() { if (kind === 'still') { dev.style.cssText = ''; return; } const [w, h, b] = SIZE[kind], W = w + b * 2, H = h + b * 2, base = kind === 'desk' ? 40 : kind === 'kiosk' ? 150 : 0, full = document.fullscreenElement === stage, pad = full ? 0 : Math.min(90, stage.clientWidth * .09), k = Math.min((stage.clientWidth - pad) / W, (stage.clientHeight - pad) / (H + base), kind === 'post' ? 1 : 1.25);
+  dev.style.cssText = `width:${W}px;height:${H}px;border-width:${b}px;transform:translate(-50%,-50%) translateY(${-base * k / 2}px) scale(${k})`; }
+new ResizeObserver(fit).observe(stage);
+function mount() { clearTimeout(slow); const c = now[at], v = c[4][view]; kind = v ? v[0] : 'still'; dev.className = kind; stage.classList.remove('ready', 'slow'); $('backdrop').innerHTML = img(c[1], 'alt=""'); screen.innerHTML = '';
+  const url = v && v[2], done = () => { clearTimeout(slow); stage.classList.add('ready'); };
+  if (!url) { screen.innerHTML = img(c[1], `alt="${c[0]}, ${c[2]}"`); done(); }
+  else if (/\.webp$/.test(url)) { screen.innerHTML = `<img src="${url}" alt="${c[0]}, ${c[2]}">`; done(); }
+  else if (/\.mp4$/.test(url)) { screen.innerHTML = `<video src="${url}" controls autoplay muted playsinline aria-label="${c[0]}"></video>`; done(); }
+  else { const f = document.createElement('iframe'); f.title = `${c[0]}, ${c[2]}`; f.allow = 'autoplay; fullscreen; microphone; camera; encrypted-media; picture-in-picture; clipboard-write'; f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-modals allow-presentation allow-popups allow-popups-to-escape-sandbox'); f.onload = () => setTimeout(() => f.isConnected && done(), 350); f.src = url; screen.append(f); $('away').href = url; slow = setTimeout(() => stage.classList.add('slow'), 12000); }
+  all('button', $('views')).forEach((b, i) => b.setAttribute('aria-pressed', i === view)); $('grow').hidden = !stage.requestFullscreen || !url; $('ox').hidden = !(v && !v[1]); fit(); }
+function paint() { const [t, , y, pts, views] = now[at]; view = 0; $('od').scrollTop = 0; $('ot').textContent = t; $('oy').textContent = y; $('ob').innerHTML = pts.map(p => `<li>${p}</li>`).join('');
+  $('views').innerHTML = views.length > 1 ? views.map(([, l], i) => `<button type="button" data-i="${i}">${l}</button>`).join('') : ''; $('open').querySelector('.pn').hidden = now.length < 2; mount(); }
+function reveal(list, i) { now = list; at = i; box.showModal(); paint(); }
 const step = d => { at = (at + d + now.length) % now.length; paint(); };
+$('views').onclick = e => { const b = e.target.closest('button'); if (b) { view = +b.dataset.i; mount(); } };
+$('grow').onclick = () => stage.requestFullscreen().catch(() => {}); document.addEventListener('fullscreenchange', fit);
 $('prev').onclick = () => step(-1); $('next').onclick = () => step(1); $('shut').onclick = () => box.close();
+box.addEventListener('close', () => { clearTimeout(slow); screen.innerHTML = ''; });
 box.addEventListener('click', e => { if (e.target === box) box.close(); });
-box.addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+box.addEventListener('keydown', e => { if (now.length < 2 || e.target.tagName === 'VIDEO') return; if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
 
 // Smart Basket in three moments.
 const STEPS = [['ask', 'The shopper', 'Zoya searches for black jeggings and adds a pair.'], ['style', 'The styling', 'The assistant builds looks around them, from creator videos or generated ones.'], ['buy', 'The basket', 'Every piece is ticked and priced. One tap buys the lot.']], clip = $('clip'); let on = -1, near = false;
@@ -74,13 +90,15 @@ clip.onended = () => { if (!calm.matches) run((on + 1) % 3); };
 if (calm.matches) clip.controls = true;
 new IntersectionObserver(e => { near = e.at(-1).isIntersecting; if (near && !calm.matches) clip.play().catch(() => {}); else clip.pause(); }, { threshold: .3 }).observe(clip);
 run(0);
+$('whole').onclick = () => { clip.pause(); reveal([['Smart Basket', 'basket', 'Amazon, Art Director', ['The full walkthrough, from the first search to the last tap', 'What the shopper does, what the AI suggests, what lands in the basket'], [['deck', 'Film', 'clips/full.mp4']]]], 0); };
 
 // Wins: the list drives the picture.
-const list = $('list'), peek = $('peek'), winCards = WINS.map(([t, src, org, y, pts, href]) => [`${t}: ${org}`, src, y, pts, href]);
-list.innerHTML = WINS.map(([t, src, org, y], i) => `<li><button type="button" data-i="${i}"><img src="w/${src}.webp" alt="" loading="lazy"><span>${y}</span><b>${t}</b><em>${org}</em></button></li>`).join('');
+const list = $('list'), peek = $('peek'), winCards = WINS.map(([t, s, org, y, pts, views]) => [`${t}: ${org}`, s, y, pts, views]);
+list.innerHTML = WINS.map(([t, s, org, y], i) => `<li><button type="button" data-i="${i}">${img(s, 'alt="" loading="lazy"')}<span>${y}</span><b>${t}</b><em>${org}</em></button></li>`).join('');
 let shown = -1, wait = 0;
-function look(i) { if (i === shown) return; shown = i; all('button', list).forEach((b, j) => b.classList.toggle('on', i === j)); peek.classList.add('go'); clearTimeout(wait); wait = setTimeout(() => { const im = peek.firstElementChild; im.src = `w/${WINS[i][1]}.webp`; im.alt = WINS[i][2]; im.decode().catch(() => {}).then(() => peek.classList.remove('go')); }, calm.matches ? 0 : 160); }
+function look(i) { if (i === shown) return; shown = i; all('button', list).forEach((b, j) => b.classList.toggle('on', i === j)); peek.classList.add('go'); clearTimeout(wait); wait = setTimeout(() => { const im = peek.firstElementChild; const n = WINS[i][1]; im.onerror = () => { im.onerror = null; im.src = `w/${n}.webp`; }; im.src = src(n); im.alt = WINS[i][2]; im.decode().catch(() => {}).then(() => peek.classList.remove('go')); }, calm.matches ? 0 : 160); }
 for (const ev of ['pointerover', 'focusin']) list.addEventListener(ev, e => { const b = e.target.closest('button'); if (b) look(+b.dataset.i); });
 list.addEventListener('click', e => { const b = e.target.closest('button'); if (b) reveal(winCards, +b.dataset.i); });
-look(0);
+look(0); peek.onclick = () => reveal(winCards, shown);
+$('won').onclick = () => reveal(winCards, 0);
 }
