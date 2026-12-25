@@ -197,3 +197,7 @@ dialog[open]{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,25vw,3
 #tyroo{padding-bottom:clamp(20px,3vw,50px)}
 @media(max-width:1250px){#firms span{display:none}}
 @media(max-width:759px){#firms{gap:6px;justify-content:space-between}#firms a{flex:0 0 auto}#firms b{font-size:15px}#firms i{display:none}#firms i+i{display:inline}}
+.what b{font-weight:500;color:var(--fg)}
+#cue.dark span{width:auto;height:38px;padding:0 18px;margin:-74px 0 0;border-radius:40px;translate:-50% 0;background:#111;color:#fff;box-shadow:0 0 0 1px #fff6}
+#brands button.on img{scale:1.12}#brands img{transition:scale .4s cubic-bezier(.2,.8,.2,1)}
+@media(hover:hover){#brands [data-cue],#brands [data-cue] *{cursor:pointer!important}}

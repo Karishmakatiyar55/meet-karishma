@@ -186,7 +186,7 @@ if (canHover.matches) {
   const disc = $('cue'), word = disc.firstElementChild; let x = 0, y = 0, tx = 0, ty = 0, go = 0, shown = '';
   const drift = () => { const k = calm.matches ? 1 : .28; x += (tx - x) * k; y += (ty - y) * k; disc.style.transform = `translate(${x}px,${y}px)`; go = Math.abs(tx - x) + Math.abs(ty - y) > .2 ? requestAnimationFrame(drift) : 0; };
   const over = e => { const t = e?.pointerType === 'mouse' && !e.target.closest?.('.cuts > span') && e.target.closest?.('[data-cue]'), text = t ? t.dataset.cue : '';
-    if (text !== shown) { if (text) { word.textContent = text; if (!shown) { x = e.clientX; y = e.clientY; } } shown = text; disc.classList.toggle('on', !!text); } if (e) { tx = e.clientX; ty = e.clientY; go ||= requestAnimationFrame(drift); } };
+    if (text !== shown) { if (text) { word.textContent = text; if (!shown) { x = e.clientX; y = e.clientY; } } shown = text; disc.classList.toggle('on', !!text); if (t) disc.classList.toggle('dark', row.contains(t)); } if (e) { tx = e.clientX; ty = e.clientY; go ||= requestAnimationFrame(drift); } };
   addEventListener('pointermove', over, { passive: true }); addEventListener('pointerover', over, { passive: true }); document.documentElement.addEventListener('pointerleave', () => over());
   addEventListener('pointerdown', () => disc.classList.add('down')); addEventListener('pointerup', () => disc.classList.remove('down'));
 }
