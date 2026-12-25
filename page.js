@@ -57,9 +57,13 @@ const verb = v => !v.length || !v[0][1] ? 'Take a closer look' : v[0][0] === 'st
 // The word on every piece that opens, on the piece itself and beside the pointer.
 const cue = c => c[8] ? 'Play' : { 'Try it here': 'Try it', 'Play it here': 'Play', 'Open it here': 'Open' }[verb(c[4])] || 'Look';
 const isTube = c => /youtube/.test(c[6] || '');
-const built = c => c[4].length > 1 && c[4][0][0] === 'still' ? c[4].slice(1).map(v => `<img class="cut" src="${v[2]}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`).join('') + `<span class="cuts">${c[4].map((v, k) => `<span class="${k ? '' : 'on'}" data-k="${k}"><i></i>${v[1]}</span>`).join('')}</span>` : '';
+// Pictures a card moves through: its own stills, or for a deck the versions the audience can choose (last value in work.js).
+const stages = c => c[9] ? c[9].map(([l, n]) => ['still', l, src(n)]) : c[4].length > 1 && c[4][0][0] === 'still' ? c[4] : [];
+const built = c => stages(c).length ? stages(c).slice(1).map(v => `<img class="cut" src="${v[2]}" alt="" loading="lazy" style="--at:${c[5]}" onerror="this.style.visibility='hidden'">`).join('') + `<span class="cuts">${stages(c).map((v, k) => `<span class="${k ? '' : 'on'}" data-k="${k}"><i></i>${v[1]}</span>`).join('')}</span>` : '';
+const halo = c => c[4][0]?.[0] === 'deck' ? img(c[1], 'class="halo" alt="" loading="lazy"') : '';
 const card = (c, i) => { const held = c[4].length && !c[8] && c[4][0][0] === 'phone' && !ORIGINAL[c[1]] && !FILMS[c[1]] ? c[4][0][0] : '', at = `alt="" loading="lazy" style="--at:${c[5]}"`;
-  return `<button type="button" data-cue="${cue(c)}" class="card ${held && 'held'} ${c[4].length ? 'plays' : ''} ${isTube(c) ? 'film' : ''} ${c[7] || ''}" data-i="${i}" aria-label="${c[0]}, ${c[2]}. ${verb(c[4])}">${held ? `<span class="glow">${img(c[1], at)}</span><span class="mini ${held}">${img(c[1], at)}</span>` : img(c[1], at)}${built(c)}${c[8] ? `<span class="scan"><img src="qr/${c[8]}.svg" alt="" loading="lazy">Scan to try it</span>` : ''}<i class="tag ${cue(c) === 'Play' ? 'run' : ''}" style="--i:${i}">${cue(c)}</i><div class="cap"><b>${c[0]}</b><em>${c[2]}</em><span><small>${STORY[c[1]]?.[0] || c[3][0]}</small></span></div></button>`; };
+  return `<button type="button" data-cue="${cue(c)}" class="card ${held && 'held'} ${c[4].length ? 'plays' : ''} ${isTube(c) ? 'film' : ''} ${c[7] || ''}" data-i="${i}" aria-label="${c[0]}, ${c[2]}. ${verb(c[4])}">${held ? `<span class="glow">${img(c[1], at)}</span><span class="mini ${held}">${img(c[1], at)}</span>` : halo(c) + img(c[1], at)}${built(c)}${c[8] ? `<span class="scan"><img src="qr/${c[8]}.svg" alt="" loading="lazy">Scan to try it</span>` : ''}<i class="tag ${cue(c) === 'Play' ? 'run' : ''}" style="--i:${i}">${cue(c)}</i><div class="cap"><b>${c[0]}</b><em>${c[2]}</em><span><small>${STORY[c[1]]?.[0] || c[3][0]}</small></span></div></button>`; };
+const isDeck = list => list.every(c => c[4][0]?.[0] === 'deck');
 const halves = h => h.length > 8 && h.length < 13 ? [h.slice(0, h.length / 2), h.slice(h.length / 2)].map(x => `<div class="line">${x.join('')}</div>`).join('') : h.join('');
 all('.tabs').forEach(box => {
   const key = box.dataset.set, set = SETS[key], names = Object.keys(set);
@@ -67,7 +71,7 @@ all('.tabs').forEach(box => {
   const tabs = all('[role=tab]', box), panel = box.lastElementChild;
   choosers[key] = choose;
   function choose(i) { picked[key] = i; const list = set[names[i]]; tabs.forEach((t, j) => { t.setAttribute('aria-selected', i === j); t.tabIndex = i === j ? 0 : -1; }); panel.setAttribute('aria-labelledby', key + i);
-    panel.innerHTML = `<p class="about">${ABOUT[names[i]] || ''}</p><div class="row ${list.length === 1 ? 'solo' : list.some(c => c[4][0]?.[0] === 'still') ? 'duo' : list.length > 8 ? 'wall' : list[0][4][0]?.[0] === 'wide' ? 'land' : ''}">${halves(list.map(card))}</div>${list.filter(c => c[6] && !c[8]).map(c => `<a class="live" href="${c[6].replace(/&/g, '&amp;')}" target="_blank" rel="noopener">${isTube(c) ? `${c[0]} on YouTube` : `Talk to ${c[0].split(',')[0].replace(/^The/, 'the')}`}</a>`).join('')}`;
+    panel.innerHTML = `<p class="about">${ABOUT[names[i]] || ''}</p><div class="row ${isDeck(list) ? 'decks ' : ''}${list.length === 1 ? 'solo' : list.some(c => c[4][0]?.[0] === 'still') ? 'duo' : list.length > 8 ? 'wall' : isDeck(list) || list[0][4][0]?.[0] === 'wide' ? 'land' : ''}">${halves(list.map(card))}</div>${list.filter(c => c[6] && !c[8]).map(c => `<a class="live" href="${c[6].replace(/&/g, '&amp;')}" target="_blank" rel="noopener">${isTube(c) ? `${c[0]} on YouTube` : `Talk to ${c[0].split(',')[0].replace(/^The/, 'the')}`}</a>`).join('')}`;
     seen.observe(panel.querySelector('.row')); place();
     if (!calm.matches) panel.animate([{ opacity: 0, filter: 'blur(16px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 450, easing: 'ease-out' });
     panel.onclick = e => { const b = e.target.closest('.card'), k = e.target.closest('.cuts > span'); if (k) cut(b, +k.dataset.k); else if (b) reveal(list, +b.dataset.i); }; }
@@ -83,7 +87,10 @@ all('.tabs').forEach(box => { let timer = 0, live = null;
     if (b !== live) { stop(); if (b?.querySelector('.cuts')) { live = b; let i = 0; const n = all('.cut', b).length + 1; all('.cut', b).forEach(x => { x.loading = 'eager'; });
       if (!calm.matches) { b.classList.add('playing'); timer = setInterval(() => { if (!b.isConnected || $('open').open) return; i = all('.cuts > span', b).findIndex(x => x.classList.contains('on')); cut(b, (i + 1) % n); }, 1700); } } }
     if (k && live) { clearInterval(timer); live.classList.remove('playing'); cut(live, +k.dataset.k); } });
-  box.addEventListener('pointerleave', stop); });
+  box.addEventListener('pointerleave', stop);
+  // Deck covers change by themselves while they are on screen, until someone picks a version.
+  if (!calm.matches) setInterval(() => { if (live || document.hidden || $('open').open) return; all('.decks .card:has(.cuts):not(.chosen)', box).forEach(b => { const r = b.getBoundingClientRect(); if (r.bottom < 80 || r.top > innerHeight - 80) return; const x = all('.cuts > span', b); all('.cut', b).forEach(y => { y.loading = 'eager'; }); cut(b, (x.findIndex(y => y.classList.contains('on')) + 1) % x.length); }); }, 2600);
+  box.addEventListener('click', e => e.target.closest('.decks .cuts > span')?.closest('.card').classList.add('chosen')); });
 
 // The technology: a carousel that moves by itself, and waits when someone is exploring it.
 {
