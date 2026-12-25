@@ -127,17 +127,22 @@ all('.tabs').forEach(box => { let timer = 0, live = null;
 // The viewer: every piece runs inside a frame of its own shape.
 const box = $('open'), stage = $('stage'), dev = $('dev'), screen = $('screen'), SIZE = { phone: [390, 844, 13], desk: [1440, 900, 22], deck: [1600, 900, 18], wide: [1440, 900, 18], post: [504, 860, 0], still: [0, 0, 0] };
 let now = [], at = 0, view = 0, kind = 'still', slow = 0;
-function fit() { if (kind === 'still') { dev.style.cssText = ''; return; } const [w, h, b] = SIZE[kind], W = w + b * 2, H = h + b * 2, base = kind === 'desk' ? 40 : 0, full = document.fullscreenElement === stage, pad = full ? 0 : Math.min(90, stage.clientWidth * .09), k = Math.min((stage.clientWidth - pad) / W, (stage.clientHeight - pad) / (H + base), kind === 'post' ? 1 : 1.25);
+// On a real phone, anything made for a phone drops the drawn frame and fills the screen. A slim bar keeps the way out and the story.
+const pocket = matchMedia('(max-width:759px),(hover:none) and (max-height:500px)');
+function fill() { const c = now[at], v = c?.[4][view], full = !!(pocket.matches && v && v[0] === 'phone' && v[2]); box.classList.toggle('full', full); if (!full) sheet(false); }
+function sheet(open) { box.classList.toggle('telling', open); $('bs').textContent = open ? 'Hide story' : 'Story'; $('bs').setAttribute('aria-expanded', open); if (open) { $('od').scrollTop = 0; tell(STORY[now[at][1]]); } }
+$('bs').onclick = () => sheet(!box.classList.contains('telling')); pocket.addEventListener('change', () => { if (box.open) { fill(); fit(); } });
+function fit() { if (kind === 'still' || box.classList.contains('full')) { dev.style.cssText = ''; return; } const [w, h, b] = SIZE[kind], W = w + b * 2, H = h + b * 2, base = kind === 'desk' ? 40 : 0, full = document.fullscreenElement === stage, pad = full ? 0 : Math.min(90, stage.clientWidth * .09), k = Math.min((stage.clientWidth - pad) / W, (stage.clientHeight - pad) / (H + base), kind === 'post' ? 1 : 1.25);
   dev.style.cssText = `width:${W}px;height:${H}px;border-width:${b}px;transform:translate(-50%,-50%) translateY(${-base * k / 2}px) scale(${k})`; }
 new ResizeObserver(fit).observe(stage);
-function mount() { clearTimeout(slow); const c = now[at], v = c[4][view]; kind = v ? v[0] : 'still'; dev.className = kind; stage.classList.remove('ready', 'slow'); $('backdrop').innerHTML = img(c[1], 'alt=""'); screen.innerHTML = '';
+function mount() { clearTimeout(slow); const c = now[at], v = c[4][view]; kind = v ? v[0] : 'still'; dev.className = kind; fill(); stage.classList.remove('ready', 'slow'); $('backdrop').innerHTML = img(c[1], 'alt=""'); screen.innerHTML = '';
   const url = v && v[2], done = () => { clearTimeout(slow); stage.classList.add('ready'); };
   if (!url) { screen.innerHTML = img(c[1], `alt="${c[0]}, ${c[2]}"`); done(); }
   else if (/\.(webp|png|jpe?g)$/.test(url)) { screen.innerHTML = `<img src="${url}" alt="${c[0]}, ${c[2]}">`; done(); }
   else if (/\.mp4$/.test(url)) { screen.innerHTML = `<video src="${url}" controls autoplay muted playsinline aria-label="${c[0]}"></video>`; done(); }
   else { const f = document.createElement('iframe'); f.title = `${c[0]}, ${c[2]}`; f.allow = 'autoplay; accelerometer; gyroscope; fullscreen; microphone; camera; encrypted-media; picture-in-picture; clipboard-write'; f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-modals allow-presentation allow-popups allow-popups-to-escape-sandbox'); f.onload = () => setTimeout(() => f.isConnected && done(), 350); f.src = url; screen.append(f); $('away').href = url; slow = setTimeout(() => stage.classList.add('slow'), 12000); }
   all('button', $('views')).forEach((b, i) => b.setAttribute('aria-pressed', i === view)); $('grow').hidden = !stage.requestFullscreen || !url; $('ox').hidden = !(v && !v[1]); $('live').hidden = !c[6]; if (c[6]) { $('live').href = c[6]; $('live').textContent = isTube(c) ? 'Watch on YouTube' : c[8] ? 'Open the experience' : 'Open it live in a new tab'; } fit(); }
-function paint() { const [t, , y, pts, views] = now[at]; view = 0; $('od').scrollTop = 0; $('ot').textContent = t; $('oy').textContent = y; const s = STORY[now[at][1]]; $('ob').innerHTML = s ? '' : pts.map(p => `<li>${p}</li>`).join(''); tell(s);
+function paint() { const [t, , y, pts, views] = now[at]; view = 0; sheet(false); $('od').scrollTop = 0; $('ot').textContent = $('bt').textContent = t; $('bl').hidden = !now[at][8]; if (now[at][8]) $('bl').href = now[at][6]; $('oy').textContent = y; const s = STORY[now[at][1]]; $('ob').innerHTML = s ? '' : pts.map(p => `<li>${p}</li>`).join(''); tell(s);
   const code = now[at][8]; $('code').innerHTML = code ? `<img src="qr/${code}.svg" alt="QR code that opens ${t}"><p>Scan it with your phone and try it yourself</p>` : '';
   $('views').innerHTML = views.length > 1 ? views.map(([, l], i) => `<button type="button" data-i="${i}">${l}</button>`).join('') : ''; $('open').querySelector('.pn').hidden = now.length < 2; mount(); }
 // The story opens one line at a time. Pointing at a line, or tapping it, opens that one.
