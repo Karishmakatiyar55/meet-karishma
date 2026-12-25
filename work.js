@@ -52,7 +52,7 @@ const FLAM = {
     ['Riya', 'riya', 'Face-to-face agent', ['A conversation in the browser', 'Opens from a link'], [['wide', '', 'w/riya.webp']], '50% 50%', 'https://app.talk.flamapp.ai/share?project_id=6b20ce1c99eeae3c57e4396c&client_key=ak_jxxsesk6ojgm4g1']],
   'Pitch decks': [
     ['Building the vision, together', 'delhi', 'Government of Delhi', ['15 interactive slides that run in the browser', 'Airboards, visual agent, kiosk, voice agent and video in one story'], deck('https://flamxgovofdelhi.lovable.app/'), '70% 50%'],
-    ['Scan a QR. Explore in 3D.', 'delhi2', 'Same deck, slide 5', ['The room can scan and try it during the pitch', 'Opens on a phone with no app'], deck('https://flamxgovofdelhi.lovable.app/#5'), '85% 50%'],
+    ['An AI agent for every citizen', 'karnataka', 'Proposal, Government of Karnataka', ['A 15-slide proposal for a visual agent people can ask in their own language', 'A live kiosk demo runs inside the deck'], deck('https://karnataka-seva-agent.lovable.app/'), '88% 50%'],
     ['Interactive video for OTT', 'jiodeck', 'Streaming platform', ['A ten-slide pitch with live videos inside the slides', 'Pairs with the working prototype'], deck('https://flam-jiohotstar-deck.vercel.app/'), '75% 50%']],
   'Presentation': [
     ['You didn’t watch an ad. You directed one.', 'keynote', 'Keynote', ['Opens with a live video the audience can change', 'Colour, world and model all switch in place'], deck('https://storage.googleapis.com/bucket-fi-production-apps-0672ab2d/original/videos/je5w7lyzpm28wxl1jeygvr5k.html#1'), '50% 50%']]};
@@ -127,7 +127,7 @@ const STORY = {
   kiosk: ['It’s hard to hunt through a menu with a queue behind you.', 'To try ordering by voice on a restaurant kiosk.', 'Say what you want and the kiosk builds the order. The full menu stays for people who prefer to tap.'],
   riya: ['A chat box can answer you. It can’t look at you.', 'To bring a face, a voice and an answer together in one agent.', 'A face-to-face conversation in the browser, opened from a link.'],
   delhi: ['A slide can describe a technology. It can’t prove it.', 'To let the room use each idea during the meeting.', '15 interactive slides, with Airboards, a visual agent, a kiosk, a voice agent and video in one story.'],
-  delhi2: ['In a pitch, everyone already has a phone on the table.', 'To let the whole room try it at once.', 'One slide, one code. It opens in 3D on the phone, with no app.'],
+  karnataka: ['The services exist. Reaching them is the problem.', 'To show how one conversation could replace the search across departments, websites and forms.', 'A 15-slide proposal for a visual agent that listens, explains and guides, with a live kiosk demo inside the deck.'],
   jiodeck: ['A new video format is hard to picture from a screenshot.', 'To put live videos inside the pitch itself.', 'Ten slides you can play with, paired with the working prototype.'],
   keynote: ['People remember what they did, more than what they were told.', 'To open with the product instead of an explanation.', 'A live video the audience can change. Colour, world and model all switch in place.'],
   basket: ['People rarely shop for one thing. They shop for an outfit, or a breakfast.', 'To turn one search into the whole set, with AI suggesting what goes together.', 'An end-to-end prototype, from the first search to one tap that buys the lot.'] };
