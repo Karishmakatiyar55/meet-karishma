@@ -28,7 +28,7 @@ show.addEventListener('click', e => { const b = row.querySelector('.on'); if (b 
 function lead(b) { const to = BRANDS[b.dataset.i][4]; if (typeof to === 'string') return document.querySelector(to).scrollIntoView(); const [set, tab, i] = to; set === 'WINS' ? reveal(winCards, i) : reveal(Object.values(SETS[set])[tab], i); }
 
 // A glimpse of every stop.
-$('strips').innerHTML = [['flam', 'Flam', 'Now', 'journey-flam', 'AI you can see, speak to and reach for.'], ['amazon', 'Amazon', '2024', 'journey-amazon', 'Smart Basket: one search becomes the whole outfit.'], ['tyroo', 'Tyroo', '2021', 'journey-lens', 'The face as a canvas. AR lenses for brands, and Snapchat wins, from third place to first.'], ['craft', 'Craft', '2016', 'journey-craft', 'Geometry first, then the brush. 3D, painting and film.']]
+$('strips').innerHTML = [['flam', 'Flam', 'Now', 'journey-flam', 'AI you can see, speak to and reach for.'], ['amazon', 'Amazon', '2024', 'journey-amazon', 'Smart Basket: one search becomes the whole outfit.'], ['tyroo', 'Tyroo', '2021', 'journey-lens', 'The face as a canvas. AR lenses for Google Pixel, SBI, Myntra and more.'], ['wins', 'Wins', '2022', 'journey-wins', 'Snapchat hackathons and awards. From third place to first in a year.'], ['craft', 'Craft and other projects', '2016', 'journey-craft', 'Geometry first, then the brush. 3D, painting and film.']]
   .map(([id, t, y, s, d], i) => `<li class="${i ? '' : 'on'}"><a href="#${id}">${img(s, 'alt=""')}<span class="n">${y}</span><div class="t"><h3>${t}</h3><p><span>${d}</span></p></div></a></li>`).join('');
 const openStrip = e => { const li = e.target.closest('li'); if (li) all('li', $('strips')).forEach(l => l.classList.toggle('on', l === li)); };
 $('strips').addEventListener('pointerover', e => { if (e.pointerType === 'mouse') openStrip(e); }); $('strips').addEventListener('focusin', openStrip);
@@ -36,15 +36,15 @@ $('strips').addEventListener('pointerover', e => { if (e.pointerType === 'mouse'
 // Career map.
 const stops = all('#firms a'), rooms = all('.chapter'); let due = 0;
 function place() { due = 0; const a = rooms[0].offsetTop, z = rooms.at(-1), end = z.offsetTop + z.offsetHeight - innerHeight, y = scrollY + 80; let k = -1; rooms.forEach((r, i) => { if (y >= r.offsetTop - innerHeight * .3) k = i; });
-  $('fill').style.scale = `${k < 0 ? 0 : Math.min(1, (k + Math.min(1, Math.max(0, (y - rooms[k].offsetTop) / rooms[k].offsetHeight))) / rooms.length + .02)} 1`;
-  stops.forEach((s, i) => { s.classList.toggle('on', i === k); i === k ? s.setAttribute('aria-current', 'true') : s.removeAttribute('aria-current'); }); inside(rooms[k]?.id); }
+  const s = stops[k], along = k < 0 ? 0 : Math.min(1, Math.max(0, (y - rooms[k].offsetTop) / rooms[k].offsetHeight)); $('fill').style.scale = `${k < 0 ? 0 : k === stops.length - 1 && along > .97 ? 1 : (s.offsetLeft + s.offsetWidth * Math.max(.08, along)) / $('map').offsetWidth} 1`;
+  stops.forEach((s, i) => { s.classList.toggle('on', i === k); i === k ? s.setAttribute('aria-current', 'true') : s.removeAttribute('aria-current'); }); inside(rooms[k]?.id === 'wins' ? 'tyroo' : rooms[k]?.id); }
 // The second row of the map lists what is inside the company you are in, and so does the top of each company.
 let room = ''; const picked = { FLAM: 0, TYROO: 0, CRAFT: 0 }, choosers = {};
 const count = ([, set, tab]) => set[0] === '#' ? 0 : Object.values(SETS[set])[tab].length;
 const partsOf = id => INSIDE[id].map((x, i) => `<button type="button" data-room="${id}" data-i="${i}">${x[0]}${count(x) ? `<sup>${count(x)}</sup>` : ''}</button>`).join('');
 function inside(id) { const box = $('parts'); if (id !== room) { room = id; box.innerHTML = id ? partsOf(id) : ''; $('map').classList.toggle('deep', !!id); } if (!id) return;
   const mid = innerHeight * .45; let best = -1; INSIDE[id].forEach(([, to, tab], i) => { const el = to[0] === '#' ? document.querySelector(to) : document.querySelector(`[data-set=${to}]`); if (el.getBoundingClientRect().top < mid && (to[0] === '#' || picked[to] === tab)) best = i; });
-  if (id === 'tyroo' && document.querySelector('#wins').getBoundingClientRect().top < mid) best = 2;
+  if (id === 'tyroo' && document.querySelector('#wins').getBoundingClientRect().top < innerHeight * .3 + 80) best = 2;
   all('button', box).forEach((b, i) => { const on = i === best; if (on && !b.classList.contains('on')) box.scrollTo({ left: b.offsetLeft - 60, behavior: 'smooth' }); b.classList.toggle('on', on); }); }
 function visit(b) { const [, to, tab] = INSIDE[b.dataset.room][b.dataset.i]; if (to[0] === '#') return document.querySelector(to === '#more' ? '#studio' : to).scrollIntoView(); choosers[to](tab); document.querySelector(`[data-set=${to}]`).scrollIntoView(); }
 addEventListener('click', e => { const b = e.target.closest('#parts button,.inside button'); if (b) visit(b); });

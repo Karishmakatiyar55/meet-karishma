@@ -182,7 +182,7 @@ dialog[open]{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,25vw,3
 #show .live{pointer-events:auto;background:#fff;color:#111;border:0}
 @media(hover:none){#code{display:none}.scan{display:none}}
 @media(max-width:759px){#firms span{display:none}#firms a{justify-content:center}#firms{height:48px}#fill{top:45px}#parts{gap:22px}#parts button{min-height:44px}.inside{gap:0 24px}.next{grid-template-columns:auto minmax(0,1fr)}.next em{grid-column:2}#list button{grid-template-columns:96px minmax(0,1fr)}#list .tag{grid-column:2;grid-row:auto;justify-self:start;margin-top:6px;order:4}#story{margin-block:8px 10px}#story button{padding:7px 0}#story b{font-size:16px}#story small{font-size:15px;line-height:1.4}}
-#smart .lede,#wins .lede{margin-top:0}#smart{padding-top:clamp(46px,5vw,76px)}#wins{padding-top:clamp(60px,7vw,110px);scroll-margin-top:-30px}.tabs{scroll-margin-top:26px}#studio{scroll-margin-top:30px}
+#smart .lede{margin-top:0}#smart{padding-top:clamp(46px,5vw,76px)}.tabs{scroll-margin-top:26px}#studio{scroll-margin-top:30px}
 @media(max-width:999px),(hover:none){.duo .cuts{top:52px;right:18px}}
 #od .live{white-space:nowrap;padding-inline:20px}
 #bar{display:none}
@@ -192,3 +192,8 @@ dialog[open]{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,25vw,3
 .full #stage{flex:1;margin:0}.full #dev{inset:0;border:0;border-radius:0;box-shadow:none}.full #dev #screen{border-radius:0}
 .full #od{position:absolute;z-index:2;inset:auto 0 0;max-height:72%;padding:22px 20px 18px;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -20px 60px #000a;translate:0 105%;visibility:hidden;transition:translate .5s cubic-bezier(.2,.8,.2,1),visibility .5s}.telling #od{translate:none;visibility:visible}
 .full :is(#views,#grow){display:none}
+#firms{gap:clamp(18px,2.4vw,40px)}#firms a{flex:1 1 auto;white-space:nowrap}#firms i{font-style:normal}#firms i+i{display:none}
+.also{font-weight:500;font-size:clamp(28px,4.4vw,72px);line-height:1.05;letter-spacing:-.02em;margin-top:.12em}
+#tyroo{padding-bottom:clamp(20px,3vw,50px)}
+@media(max-width:1250px){#firms span{display:none}}
+@media(max-width:759px){#firms{gap:6px;justify-content:space-between}#firms a{flex:0 0 auto}#firms b{font-size:15px}#firms i{display:none}#firms i+i{display:inline}}
